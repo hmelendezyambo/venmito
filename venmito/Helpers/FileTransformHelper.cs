@@ -1,6 +1,7 @@
 ﻿using CsvHelper;
 using CsvHelper.Configuration;
 using System.Text.Json;
+using System.Xml.Linq;
 using venmito.Classes;
 using venmito.Converters;
 using YamlDotNet.Serialization;
@@ -36,7 +37,9 @@ public static class FileTransformHelper
         return deserializer.Deserialize<List<T>>(yaml);
     }
 
-    public static async Task<List<T>?> TransformCsvFileIntoObject<T>(string filePath) where T : class
+    public static async Task<List<T>?> TransformCsvFileIntoObject<T, TMap>(string filePath) 
+    where T : class
+    where TMap : ClassMap
     {
         if (!File.Exists(filePath))
             return null;
@@ -49,9 +52,23 @@ public static class FileTransformHelper
             BadDataFound = null
         });
 
-        csv.Context.RegisterClassMap<PromotionCsvMap>();
+        csv.Context.RegisterClassMap<TMap>();
 
         return csv.GetRecords<T>().ToList();
+    }
+
+    public static async Task<List<T>?> TransformXmlFileIntoObject<T>(string filePath, string rootElement, Func<XElement, T> mapper)
+    {
+        if (!File.Exists(filePath))
+            return null;
+
+        var xml = await File.ReadAllTextAsync(filePath);
+        var doc = XDocument.Parse(xml);
+
+        return doc.Root?
+            .Elements(rootElement)
+            .Select(mapper)
+            .ToList();
     }
 
     private static bool IsValidJson(string json)

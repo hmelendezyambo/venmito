@@ -2,6 +2,7 @@
 
 public class Transaction
 {
+    public int Id { get; set; }
     public List<Item> Items { get; set; }
     public string PhoneNumber { get; set; }
     public string StoreName { get; set; }
