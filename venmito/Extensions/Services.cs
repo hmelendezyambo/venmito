@@ -16,6 +16,8 @@ public static class Services
 
         var peopleYaml = await FileTransformHelper.TransformYamlFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.yml"));
 
-        var peopleFinal = peopleJson?.UnionBy(peopleYaml ?? [], p => p.Id).ToList() ?? [];
+        var people = peopleJson?.UnionBy(peopleYaml ?? [], p => p.Id).ToList() ?? [];
+
+        var promotions = await FileTransformHelper.TransformCsvFileIntoObject<Promotion>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "promotions.csv"));
     }
 }

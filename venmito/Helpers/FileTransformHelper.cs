@@ -1,4 +1,6 @@
-﻿using System.Text.Json;
+﻿using CsvHelper;
+using CsvHelper.Configuration;
+using System.Text.Json;
 using venmito.Classes;
 using venmito.Converters;
 using YamlDotNet.Serialization;
@@ -32,6 +34,24 @@ public static class FileTransformHelper
             .Build();
 
         return deserializer.Deserialize<List<T>>(yaml);
+    }
+
+    public static async Task<List<T>?> TransformCsvFileIntoObject<T>(string filePath) where T : class
+    {
+        if (!File.Exists(filePath))
+            return null;
+
+        using var reader = new StreamReader(filePath);
+        using var csv = new CsvReader(reader, new CsvConfiguration(System.Globalization.CultureInfo.InvariantCulture)
+        {
+            HasHeaderRecord = true,
+            MissingFieldFound = null,
+            BadDataFound = null
+        });
+
+        csv.Context.RegisterClassMap<PromotionCsvMap>();
+
+        return csv.GetRecords<T>().ToList();
     }
 
     private static bool IsValidJson(string json)
