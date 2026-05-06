@@ -12,6 +12,10 @@ public static class Services
         if (File.Exists(dataTransformedFilePath))
             File.Delete(dataTransformedFilePath);
 
-        var people = await FileTransformHelper.TransformJsonFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.json"));
+        var peopleJson = await FileTransformHelper.TransformJsonFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.json"));
+
+        var peopleYaml = await FileTransformHelper.TransformYamlFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.yml"));
+
+        var peopleFinal = peopleJson?.UnionBy(peopleYaml ?? [], p => p.Id).ToList() ?? [];
     }
 }
