@@ -109,6 +109,10 @@ Authorization: Bearer <token>
 
    > On the **first run** the application reads and transforms all raw data files and writes `Data/Transformed/VenmitoDatabase.json`. Subsequent runs skip this step and start faster.
 
+   > **Testing / re-running the data load:**
+   > - To force the ETL step to re-run without deleting any files, set `"OverrideJsonFile": true` in `appsettings.json` (default is `false`). The app will re-process all raw data and overwrite `VenmitoDatabase.json` on the next startup. Remember to set it back to `false` afterwards.
+   > - Alternatively, delete `venmito/Data/Transformed/VenmitoDatabase.json` directly — the app will regenerate it automatically on the next run.
+
 4. **To use HTTPS** (optional – see [HTTPS developer certificate](#https-developer-certificate)):
    ```bash
    dotnet run --launch-profile https

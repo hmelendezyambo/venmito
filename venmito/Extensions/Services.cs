@@ -7,12 +7,17 @@ namespace venmito.Extensions;
 
 public static class Services
 {
-    public async static Task TransformRawDataAndAddToCentralizedDataSource(this IServiceCollection services)
+    public async static Task TransformRawDataAndAddToCentralizedDataSource(this IServiceCollection services, IConfiguration configuration)
     {
         var dataTransformedSourcePath = GlobalHelper.GetJsonFullPath();
 
+        bool.TryParse(configuration["OverrideJsonFile"], out var overrideJsonFile);
+
         if (File.Exists(dataTransformedSourcePath))
-            return; // skip transformation if transformed file already exists
+        {
+            if (!overrideJsonFile)
+                return;
+        }
 
         // load people from json
         var peopleJson = await FileTransformHelper.TransformJsonFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.json"));

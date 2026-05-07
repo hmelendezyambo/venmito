@@ -18,8 +18,9 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 builder.Configuration.AddUserSecrets<Program>(false, true);
+builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
 
-await builder.Services.TransformRawDataAndAddToCentralizedDataSource();
+await builder.Services.TransformRawDataAndAddToCentralizedDataSource(builder.Configuration);
 
 builder.Services.AddSingleton<IJsonService, JsonService>();
 
