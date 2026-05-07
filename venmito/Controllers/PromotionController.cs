@@ -103,7 +103,7 @@ public class PromotionController(IJsonService _jsonService, IHtmlSanitizerHelper
                     ClientEmail = x.Person.Email,
                     ClientPhoneNumber = GlobalHelper.FormatPhoneNumber(x.Person.PhoneNumber),
                     Responded = x.Responded ? "Yes" : "No",
-                    Date = x.Date.HasValue ? x.Date.Value.ToString("yyyy-MM-dd") : string.Empty
+                    Date = x.Date.HasValue ? x.Date.Value.ToString("MM/dd/yyyy") : string.Empty
                 })
                 .ToList();
 

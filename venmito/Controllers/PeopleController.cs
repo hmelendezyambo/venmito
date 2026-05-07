@@ -80,7 +80,7 @@ public class PeopleController(IJsonService _jsonService, IHtmlSanitizerHelper _h
                     Name = x.FullName,
                     x.Email,
                     PhoneNumber = GlobalHelper.FormatPhoneNumber(x.PhoneNumber),
-                    DateOfBirth = x.DateOfBirth.ToString("yyyy-MM-dd"),
+                    DateOfBirth = x.DateOfBirth.ToString("MM/dd/yyyy"),
                     x.City, 
                     x.Country
                 })

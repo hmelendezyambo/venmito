@@ -45,11 +45,11 @@
             TableId = "promotions-table",
             TableClass = "promotions",
             Columns = new List<DataTableColumn> {
+                new() { Key = "date", Label = "Date" },
                 new() { Key = "brand", Label = "Brand" },
                 new() { Key = "clientEmail", Label = "Client Email" },
                 new() { Key = "clientPhoneNumber", Label = "Client Phone Number" },
-                new() { Key = "responded", Label = "Has Responded?" },
-                new() { Key = "date", Label = "Date" }
+                new() { Key = "responded", Label = "Has Responded?" }
             },
             NoResultsMessage = "No promotions found"
         })
@@ -77,11 +77,11 @@
                     defaultErrorMessage: 'An error occurred',
                     renderRow: function(item) {
                         return `<tr>
+                                    <td>${item.date}</td>
                                     <td>${item.brand}</td>
                                     <td>${item.clientEmail}</td>
                                     <td>${item.clientPhoneNumber}</td>
                                     <td>${item.responded}</td>
-                                    <td>${item.date}</td>
                                 </tr>`;
                     }
             });

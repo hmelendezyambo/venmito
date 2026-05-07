@@ -1,0 +1,100 @@
+﻿@using venmito.Models.Shared
+@model venmito.Models.Transfer.ListViewModel
+
+@{
+    ViewData["Title"] = "Transfers";
+}
+
+<div class="container d-flex flex-column align-items-start mt-2 bg-light">
+    <div class="col-12 p-2">
+        <h2>Transfers List</h2>
+    </div>
+
+    <div class="col-12 p-2">
+        @await Html.PartialAsync("_FilterSet", new FilterModel
+        {
+            FilterSetId = "transfers-filter-set",
+            ApplyButtonLabel = "Apply Filters",
+            ClearButtonLabel = "Clear Filters",
+            Fields = new List<FilterField> {
+                new() {
+                    Id = "transfers-search-filter",
+                    Label = "Search by Sender Client Name or Email",
+                    ParamName = "senderTerm",
+                    Type = FilterFieldType.Text,
+                    Placeholder = "Search Text"
+                },
+                new() {
+                    Id = "transfers-search-filter",
+                    Label = "Search by Recipient Client Name or Email",
+                    ParamName = "recipientTerm",
+                    Type = FilterFieldType.Text,
+                    Placeholder = "Search Text"
+                },
+                new() {
+                    Id = "transfers-date-filter",
+                    Label = "Date",
+                    ParamName = "date",
+                    Type = FilterFieldType.DateRange
+                },
+                new() {
+                    Id = "transfers-amount-filter",
+                    Label = "Amount",
+                    ParamName = "amount",
+                    Type = FilterFieldType.NumberRange
+                }
+            }
+        })
+
+        @await Html.PartialAsync("_DataTable", new DataTableModel
+        {
+            TableId = "transfers-table",
+            TableClass = "transfers",
+            Columns = new List<DataTableColumn> {
+                new() { Key = "date", Label = "Date" },
+                new() { Key = "senderName", Label = "Sender Name" },
+                new() { Key = "senderEmail", Label = "Sender Email" },
+                new() { Key = "recipientName", Label = "Recipient Name" },
+                new() { Key = "recipientEmail", Label = "Recipient Email" },
+                new() { Key = "amount", Label = "Amount" }
+            },
+            NoResultsMessage = "No transfers found"
+        })
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let transfersTable;
+        let transfersFilterSet;
+
+        $(function() {
+            initializeTransfersTable();
+        });
+
+        function initializeTransfersTable() {
+                transfersTable = new DataTable({
+                    tableId: 'transfers-table',
+                    tableClass: 'transfers',
+                    fetchUrl: '@Url.Action("GetTransfers", "Transfer")',
+                    rowsPerPage: 10,
+                    defaultSort: 'init',
+                    previousLabel: 'Previous',
+                    nextLabel: 'Next',
+                    defaultErrorMessage: 'An error occurred',
+                    renderRow: function(item) {
+                        return `<tr>
+                                    <td>${item.date}</td>
+                                    <td>${item.senderName}</td>
+                                    <td>${item.senderEmail}</td>
+                                    <td>${item.recipientName}</td>
+                                    <td>${item.recipientEmail}</td>
+                                    <td>${item.amount}</td>
+                                </tr>`;
+                    }
+            });
+
+            transfersFilterSet = new FilterSet('transfers-filter-set', transfersTable);
+        }
+    </script>
+}

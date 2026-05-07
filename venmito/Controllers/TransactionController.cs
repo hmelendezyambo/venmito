@@ -111,7 +111,7 @@ public class TransactionController(IJsonService _jsonService, IHtmlSanitizerHelp
                     x.StoreName,
                     ClientEmail = x.Person.Email,
                     ClientPhoneNumber = GlobalHelper.FormatPhoneNumber(x.Person.PhoneNumber),
-                    Date = x.Date.ToString("yyyy-MM-dd"),
+                    Date = x.Date.ToString("MM/dd/yyyy"),
                     ItemsQuantity = x.Items.Count
                 })
                 .ToList();

@@ -44,10 +44,10 @@
             TableId = "transactions-table",
             TableClass = "transactions",
             Columns = new List<DataTableColumn> {
+                new() { Key = "date", Label = "Date" },
                 new() { Key = "storaName", Label = "Store Name" },
                 new() { Key = "clientEmail", Label = "Client Email" },
                 new() { Key = "clientPhoneNumber", Label = "Client Phone Number" },
-                new() { Key = "date", Label = "Date" },
                 new() { Key = "itemsQuantity", Label = "# Items" },
             },
             NoResultsMessage = "No transactions found"
@@ -76,10 +76,10 @@
                     defaultErrorMessage: 'An error occurred',
                     renderRow: function(item) {
                         return `<tr>
+                                    <td>${item.date}</td>
                                     <td>${item.storeName}</td>
                                     <td>${item.clientEmail}</td>
                                     <td>${item.clientPhoneNumber}</td>
-                                    <td>${item.date}</td>
                                     <td>${item.itemsQuantity}</td>
                                 </tr>`;
                     }
