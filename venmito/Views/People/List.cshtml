@@ -32,6 +32,7 @@
             TableId = "people-table",
             TableClass = "people",
             Columns = new List<DataTableColumn> {
+                new() { Key = "", Label = "" },
                 new() { Key = "name", Label = "Name" },
                 new() { Key = "email", Label = "Email" },
                 new() { Key = "phoneNumber", Label = "Phone Number" },
@@ -64,18 +65,181 @@
                     nextLabel: 'Next',
                     defaultErrorMessage: 'An error occurred',
                     renderRow: function(item) {
-                        return `<tr>
+                        return `<tr class="people-main-row" data-person-id="${item.id}">
+                                    <td class="text-center" style="width:40px;">
+                                        <button class="btn btn-sm btn-outline-secondary people-expand-btn p-0 px-1" title="View details" style="line-height:1;">
+                                            <span class="expand-icon">&#9654;</span>
+                                        </button>
+                                    </td>
                                     <td>${item.name}</td>
                                     <td>${item.email}</td>
                                     <td>${item.phoneNumber}</td>
                                     <td>${item.dateOfBirth}</td>
                                     <td>${item.city}</td>
                                     <td>${item.country}</td>
+                                </tr>
+                                <tr class="people-detail-row d-none" data-detail-for="${item.id}">
+                                    <td colspan="7" class="p-0">
+                                        <div class="people-detail-panel px-4 py-3 bg-white border-bottom">
+                                            <div class="text-muted small mb-2">Loading details...</div>
+                                        </div>
+                                    </td>
                                 </tr>`;
                     }
             });
 
             peopleFilterSet = new FilterSet('people-filter-set', peopleTable);
+
+            $(document).on('click', '.people-expand-btn', function () {
+                const mainRow = $(this).closest('tr.people-main-row');
+                const personId = mainRow.data('person-id');
+                const detailRow = $(`tr.people-detail-row[data-detail-for="${personId}"]`);
+                const icon = $(this).find('.expand-icon');
+                const isOpen = !detailRow.hasClass('d-none');
+
+                if (isOpen) {
+                    detailRow.addClass('d-none');
+                    icon.html('&#9654;');
+                    return;
+                }
+
+                detailRow.removeClass('d-none');
+                icon.html('&#9660;');
+
+                const panel = detailRow.find('.people-detail-panel');
+
+                if (panel.data('loaded')) return;
+
+                $.getJSON('@Url.Action("GetPersonDetails", "People")', { id: personId }, function (data) {
+                    panel.data('loaded', true);
+                    panel.html(buildDetailHtml(data));
+                }).fail(function () {
+                    panel.html('<div class="text-danger small">Failed to load details.</div>');
+                });
+            });
+        }
+
+        function buildDetailHtml(data) {
+            const badge = (val, yes, no) => val
+                ? `<span class="badge bg-success">${yes}</span>`
+                : `<span class="badge bg-secondary">${no}</span>`;
+
+            const emptyRow = (cols) => `<tr><td colspan="${cols}" class="text-muted text-center small fst-italic">No records</td></tr>`;
+
+            const promotionsRows = data.promotions.length
+                ? data.promotions.map(p => `<tr>
+                        <td>${p.id}</td>
+                        <td>${p.brand}</td>
+                        <td>${badge(p.responded, 'Responded', 'Not Responded')}</td>
+                        <td>${p.date}</td>
+                    </tr>`).join('')
+                : emptyRow(4);
+
+            const transactionsRows = data.transactions.length
+                ? data.transactions.map(t => `<tr>
+                        <td>${t.id}</td>
+                        <td>${t.storeName}</td>
+                        <td>${t.itemCount}</td>
+                        <td class="fw-semibold">$${t.total.toFixed(2)}</td>
+                        <td>${t.date}</td>
+                    </tr>`).join('')
+                : emptyRow(5);
+
+            const receivedRows = data.transfersReceived.length
+                ? data.transfersReceived.map(t => `<tr>
+                        <td>${t.from}</td>
+                        <td class="text-success fw-semibold">+$${t.amount.toFixed(2)}</td>
+                        <td>${t.date}</td>
+                    </tr>`).join('')
+                : emptyRow(3);
+
+            const sentRows = data.transfersSent.length
+                ? data.transfersSent.map(t => `<tr>
+                        <td>${t.to}</td>
+                        <td class="text-danger fw-semibold">-$${t.amount.toFixed(2)}</td>
+                        <td>${t.date}</td>
+                    </tr>`).join('')
+                : emptyRow(3);
+
+            return `
+            <div class="row g-3">
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-primary text-white d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-tag-fill"></i>
+                            <strong class="small">Promotions</strong>
+                            <span class="badge bg-white text-primary ms-auto">${data.promotions.length}</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light sticky-top">
+                                        <tr><th>#</th><th>Brand</th><th>Status</th><th>Date</th></tr>
+                                    </thead>
+                                    <tbody>${promotionsRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-success text-white d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-cart-fill"></i>
+                            <strong class="small">Transactions</strong>
+                            <span class="badge bg-white text-success ms-auto">${data.transactions.length}</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light sticky-top">
+                                        <tr><th>#</th><th>Store</th><th>Items</th><th>Total</th><th>Date</th></tr>
+                                    </thead>
+                                    <tbody>${transactionsRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-info text-white d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-arrow-down-circle-fill"></i>
+                            <strong class="small">Transfers Received</strong>
+                            <span class="badge bg-white text-info ms-auto">${data.transfersReceived.length}</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light sticky-top">
+                                        <tr><th>From</th><th>Amount</th><th>Date</th></tr>
+                                    </thead>
+                                    <tbody>${receivedRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-warning text-dark d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-arrow-up-circle-fill"></i>
+                            <strong class="small">Transfers Sent</strong>
+                            <span class="badge bg-white text-warning ms-auto">${data.transfersSent.length}</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light sticky-top">
+                                        <tr><th>To</th><th>Amount</th><th>Date</th></tr>
+                                    </thead>
+                                    <tbody>${sentRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
         }
     </script>
 }

@@ -93,4 +93,57 @@ public class PeopleController(IJsonService _jsonService, IHtmlSanitizerHelper _h
             return Json(new { items = new List<Person>(), totalRecords = 0, totalPages = 0 });
         }
     }
+
+    public IActionResult GetPersonDetails(int id)
+    {
+        try
+        {
+            var promotions = _jsonService.GetPromotions()
+                .Where(p => p.Person?.Id == id)
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Brand,
+                    p.Responded,
+                    Date = p.Date.HasValue ? p.Date.Value.ToString("MM/dd/yyyy") : "-"
+                }).ToList();
+
+            var transactions = _jsonService.GetTransactions()
+                .Where(t => t.Person?.Id == id)
+                .Select(t => new
+                {
+                    t.Id,
+                    t.StoreName,
+                    Total = t.Items.Sum(i => i.Price),
+                    ItemCount = t.Items.Sum(i => i.Quantity),
+                    Date = t.Date.ToString("MM/dd/yyyy")
+                }).ToList();
+
+            var transfers = _jsonService.GetTransfers();
+
+            var transfersReceived = transfers
+                .Where(t => t.Recipient?.Id == id && t.IsTransferValid)
+                .Select(t => new
+                {
+                    From = t.Sender?.FullName ?? "-",
+                    t.Amount,
+                    Date = t.Date.HasValue ? t.Date.Value.ToString("MM/dd/yyyy") : "-"
+                }).ToList();
+
+            var transfersSent = transfers
+                .Where(t => t.Sender?.Id == id && t.IsTransferValid)
+                .Select(t => new
+                {
+                    To = t.Recipient?.FullName ?? "-",
+                    t.Amount,
+                    Date = t.Date.HasValue ? t.Date.Value.ToString("MM/dd/yyyy") : "-"
+                }).ToList();
+
+            return Json(new { promotions, transactions, transfersReceived, transfersSent });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { promotions = new List<object>(), transactions = new List<object>(), transfersReceived = new List<object>(), transfersSent = new List<object>() });
+        }
+    }
 }
