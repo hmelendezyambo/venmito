@@ -1,0 +1,92 @@
+﻿@using venmito.Models.Shared
+@model venmito.Models.Promotion.ListViewModel
+
+@{
+    ViewData["Title"] = "Promotions";
+}
+
+<div class="container d-flex flex-column align-items-start mt-2 bg-light">
+    <div class="col-12 p-2">
+        <h2>Promotion List</h2>
+    </div>
+
+    <div class="col-12 p-2">
+        @await Html.PartialAsync("_FilterSet", new FilterModel
+        {
+            FilterSetId = "promotions-filter-set",
+            ApplyButtonLabel = "Apply Filters",
+            ClearButtonLabel = "Clear Filters",
+            Fields = new List<FilterField> {
+                new() {
+                    Id = "promotions-search-filter",
+                    Label = "Search by Client Name, Email or Brand",
+                    ParamName = "term",
+                    Type = FilterFieldType.Text,
+                    Placeholder = "Search Text"
+                },
+                new() {
+                    Id = "promotions-date-filter",
+                    Label = "Date",
+                    ParamName = "date",
+                    Type = FilterFieldType.DateRange
+                },
+                new() {
+                    Id = "promotions-responded-filter",
+                    Label = "Has Responded?",
+                    ParamName = "hasResponded",
+                    Type = FilterFieldType.Boolean,
+                    DefaultValue = false
+                },
+            }
+        })
+
+        @await Html.PartialAsync("_DataTable", new DataTableModel
+        {
+            TableId = "promotions-table",
+            TableClass = "promotions",
+            Columns = new List<DataTableColumn> {
+                new() { Key = "brand", Label = "Brand" },
+                new() { Key = "clientEmail", Label = "Client Email" },
+                new() { Key = "clientPhoneNumber", Label = "Client Phone Number" },
+                new() { Key = "responded", Label = "Has Responded?" },
+                new() { Key = "date", Label = "Date" }
+            },
+            NoResultsMessage = "No promotions found"
+        })
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let promotionsTable;
+        let promotionsFilterSet;
+
+        $(function() {
+            initializePromotionsTable();
+        });
+
+        function initializePromotionsTable() {
+                promotionsTable = new DataTable({
+                    tableId: 'promotions-table',
+                    tableClass: 'promotions',
+                    fetchUrl: '@Url.Action("GetPromotions", "Promotion")',
+                    rowsPerPage: 10,
+                    defaultSort: 'init',
+                    previousLabel: 'Previous',
+                    nextLabel: 'Next',
+                    defaultErrorMessage: 'An error occurred',
+                    renderRow: function(item) {
+                        return `<tr>
+                                    <td>${item.brand}</td>
+                                    <td>${item.clientEmail}</td>
+                                    <td>${item.clientPhoneNumber}</td>
+                                    <td>${item.responded}</td>
+                                    <td>${item.date}</td>
+                                </tr>`;
+                    }
+            });
+
+            promotionsFilterSet = new FilterSet('promotions-filter-set', promotionsTable);
+        }
+    </script>
+}

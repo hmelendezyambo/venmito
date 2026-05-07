@@ -1,4 +1,6 @@
-﻿namespace venmito.Classes;
+﻿using System.Text.Json.Serialization;
+
+namespace venmito.Classes;
 
 public class Transfer
 {
@@ -7,4 +9,10 @@ public class Transfer
     public decimal Amount { get; set; }
     public DateTime? Date { get; set; }
     public bool IsTransferValid => SenderId != 0;
+
+    [JsonIgnore]
+    public Person Sender { get; set; }
+
+    [JsonIgnore]
+    public Person Recipient { get; set; }
 }

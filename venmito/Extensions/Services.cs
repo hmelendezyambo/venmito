@@ -49,6 +49,24 @@ public static class Services
         // load transfers from csv
         var transfers = await FileTransformHelper.TransformCsvFileIntoObject<Transfer, TransferCsvMap>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "transfers.csv"));
 
+        // build a phone-to-person lookup for efficient association
+        var phoneIndex = people.ToDictionary(p => p.PhoneNumber, p => p, StringComparer.OrdinalIgnoreCase);
+        var idIndex = people.ToDictionary(p => p.Id);
+
+        // wire up back-references on promotions
+        promotions?.ForEach(pr => pr.Person = phoneIndex.GetValueOrDefault(pr.PhoneNumber)
+            ?? people.FirstOrDefault(p => p.Email.Equals(pr.ClientEmail, StringComparison.OrdinalIgnoreCase)));
+
+        // wire up back-references on transactions
+        transactions?.ForEach(t => t.Person = phoneIndex.GetValueOrDefault(t.PhoneNumber));
+
+        // wire up back-references on transfers
+        transfers?.ForEach(t =>
+        {
+            t.Sender = idIndex.GetValueOrDefault(t.SenderId);
+            t.Recipient = idIndex.GetValueOrDefault(t.RecipientId);
+        });
+
         // associate promotions and transactions with people based on email and phone number
         people.ForEach(p => p.Promotions = promotions?.Where(pr => pr.ClientEmail.Equals(p.Email, StringComparison.OrdinalIgnoreCase) || pr.PhoneNumber.Equals(p.PhoneNumber, StringComparison.OrdinalIgnoreCase)).ToList() ?? []);
 

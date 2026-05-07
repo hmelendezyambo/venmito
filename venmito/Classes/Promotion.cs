@@ -1,4 +1,6 @@
-﻿namespace venmito.Classes;
+﻿using System.Text.Json.Serialization;
+
+namespace venmito.Classes;
 
 public class Promotion
 {
@@ -8,4 +10,7 @@ public class Promotion
     public string Brand { get; set; }
     public bool Responded { get; set; }
     public DateTime? Date { get; set; }
+
+    [JsonIgnore]
+    public Person Person { get; set; }
 }
