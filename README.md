@@ -95,7 +95,7 @@ Authorization: Bearer <token>
 
 2. **Clone the repository:**
    ```bash
-   git clone https://dev.azure.com/hmelendezyambocloud/CodingTraining/_git/venmito
+   git clone https://github.com/hmelendezyambo/venmito
    cd venmito
    ```
    > If the Azure DevOps repository requires authentication, you will be prompted for your Microsoft account credentials or a Personal Access Token (PAT). Generate one at <https://dev.azure.com> → User Settings → Personal Access Tokens, and paste it as the password when Git asks.
