@@ -27,6 +27,21 @@
             }
         })
 
+        <div class="d-flex justify-content-end mb-2">
+            <div class="btn-group">
+                <button id="people-export-current-btn" class="btn btn-success btn-sm">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>Export to Excel
+                </button>
+                <button type="button" class="btn btn-success btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="visually-hidden">Toggle Dropdown</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" id="people-export-current"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Current Page</a></li>
+                    <li><a class="dropdown-item" href="#" id="people-export-all"><i class="bi bi-database-down me-1"></i>All Data</a></li>
+                </ul>
+            </div>
+        </div>
+
         @await Html.PartialAsync("_DataTable", new DataTableModel
         {
             TableId = "people-table",
@@ -118,6 +133,34 @@
                 });
             });
         }
+
+        $('#people-export-current-btn, #people-export-current').on('click', function (e) {
+            e.preventDefault();
+            const table = document.getElementById('people-table-table');
+            const wb = XLSX.utils.table_to_book(table, { sheet: 'People' });
+            XLSX.writeFile(wb, 'people.xlsx');
+        });
+
+        $('#people-export-all').on('click', function (e) {
+            e.preventDefault();
+            const params = Object.assign(
+                { page: 1, rowsPerPage: 100000, sortColumn: peopleTable.sortColumn, sortOrder: peopleTable.sortOrder },
+                peopleTable.externalFilters
+            );
+            $.ajax({
+                url: peopleTable.fetchUrl,
+                method: 'GET',
+                data: params,
+                beforeSend: () => blockUI(false),
+                success: function (data) {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.json_to_sheet(data.items);
+                    XLSX.utils.book_append_sheet(wb, ws, 'People');
+                    XLSX.writeFile(wb, 'people.xlsx');
+                },
+                complete: () => unblockUI()
+            });
+        });
 
         function buildDetailHtml(data) {
             const badge = (val, yes, no) => val

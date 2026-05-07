@@ -39,6 +39,21 @@
             }
         })
 
+        <div class="d-flex justify-content-end mb-2">
+            <div class="btn-group">
+                <button id="transactions-export-current-btn" class="btn btn-success btn-sm">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>Export to Excel
+                </button>
+                <button type="button" class="btn btn-success btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="visually-hidden">Toggle Dropdown</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" id="transactions-export-current"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Current Page</a></li>
+                    <li><a class="dropdown-item" href="#" id="transactions-export-all"><i class="bi bi-database-down me-1"></i>All Data</a></li>
+                </ul>
+            </div>
+        </div>
+
         @await Html.PartialAsync("_DataTable", new DataTableModel
         {
             TableId = "transactions-table",
@@ -128,6 +143,34 @@
                 });
             });
         }
+
+        $('#transactions-export-current-btn, #transactions-export-current').on('click', function (e) {
+            e.preventDefault();
+            const table = document.getElementById('transactions-table-table');
+            const wb = XLSX.utils.table_to_book(table, { sheet: 'Transactions' });
+            XLSX.writeFile(wb, 'transactions.xlsx');
+        });
+
+        $('#transactions-export-all').on('click', function (e) {
+            e.preventDefault();
+            const params = Object.assign(
+                { page: 1, rowsPerPage: 100000, sortColumn: transactionsTable.sortColumn, sortOrder: transactionsTable.sortOrder },
+                transactionsTable.externalFilters
+            );
+            $.ajax({
+                url: transactionsTable.fetchUrl,
+                method: 'GET',
+                data: params,
+                beforeSend: () => blockUI(false),
+                success: function (data) {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.json_to_sheet(data.items);
+                    XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
+                    XLSX.writeFile(wb, 'transactions.xlsx');
+                },
+                complete: () => unblockUI()
+            });
+        });
 
         function buildTransactionDetailHtml(data) {
             const emptyRow = `<tr><td colspan="4" class="text-muted text-center small fst-italic">No items</td></tr>`;
