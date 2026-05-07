@@ -18,12 +18,13 @@ public static class EndpointExtensions
             {
                 var result = await next(context);
                 var headers = context.HttpContext.Response.Headers;
-                headers.Append("X-Content-Type-Options", "nosniff");
-                headers.Append("X-Frame-Options", "DENY");
-                headers.Append("Referrer-Policy", "no-referrer");
-                headers.Append("Cache-Control", "no-store");
-                headers.Append("Permissions-Policy", "geolocation=(), microphone=()");
-                headers.Append("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+                // Security headers applied to every API response
+                headers.Append("X-Content-Type-Options", "nosniff");           // Prevent MIME-type sniffing
+                headers.Append("X-Frame-Options", "DENY");                     // Disallow embedding in iframes (clickjacking protection)
+                headers.Append("Referrer-Policy", "no-referrer");              // Do not send referrer information
+                headers.Append("Cache-Control", "no-store");                   // Prevent sensitive responses from being cached
+                headers.Append("Permissions-Policy", "geolocation=(), microphone=()"); // Disable access to browser features
+                headers.Append("Strict-Transport-Security", "max-age=31536000; includeSubDomains"); // Enforce HTTPS for 1 year
                 return result;
             });
 
