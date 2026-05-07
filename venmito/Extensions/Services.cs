@@ -6,12 +6,12 @@ namespace venmito.Extensions;
 
 public static class Services
 {
-    public async static void TransformRawDataAndAddToCentralizedDataSource(this IServiceCollection services)
+    public async static Task TransformRawDataAndAddToCentralizedDataSource(this IServiceCollection services)
     {
-        var dataTransformedFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Transformed", "VenmitoDatabase.xlsx");
+        var dataTransformedSourcePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Transformed", "VenmitoDatabase.xlsx");
 
-        if (File.Exists(dataTransformedFilePath))
-            File.Delete(dataTransformedFilePath);
+        if (File.Exists(dataTransformedSourcePath))
+            return; // skip transformation if transformed file already exists
 
         // load people from json
         var peopleJson = await FileTransformHelper.TransformJsonFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.json"));
@@ -56,6 +56,9 @@ public static class Services
 
         // associate transfers with people based on sender and recipient ids
         people.ForEach(p => p.ReceivedTransfers = transfers?.Where(t => t.RecipientId == p.Id).ToList() ?? []);
-        people.ForEach(p => p.SentTransfers = transfers?.Where(t => t.SenderId == p.Id).ToList() ?? []);    
+        people.ForEach(p => p.SentTransfers = transfers?.Where(t => t.SenderId == p.Id).ToList() ?? []);
+
+        // write all transformed data to a centralized xlsx file
+        FileTransformHelper.WriteToXlsx(dataTransformedSourcePath, people, promotions ?? [], transactions ?? [], transfers ?? []);
     }
 }

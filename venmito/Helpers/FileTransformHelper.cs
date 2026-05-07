@@ -1,4 +1,5 @@
-﻿using CsvHelper;
+﻿using ClosedXML.Excel;
+using CsvHelper;
 using CsvHelper.Configuration;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -69,6 +70,68 @@ public static class FileTransformHelper
             .Elements(rootElement)
             .Select(mapper)
             .ToList();
+    }
+
+    public static void WriteToXlsx(string filePath, List<Person> people, List<Promotion> promotions, List<Transaction> transactions, List<Transfer> transfers)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+
+        using var workbook = new XLWorkbook();
+
+        // --- People sheet ---
+        var peopleSheet = workbook.Worksheets.Add("People");
+        peopleSheet.Cell(1, 1).InsertTable(
+            people.Select(p => new
+            {
+                p.Id,
+                p.FirstName,
+                p.LastName,
+                p.PhoneNumber,
+                p.Email,
+                p.City,
+                p.Country,
+                DateOfBirth = p.DateOfBirth.ToString("yyyy-MM-dd"),
+                Devices = string.Join(", ", p.Devices?.Select(d => d.ToString()) ?? [])
+            }));
+
+        // --- Promotions sheet ---
+        var promotionsSheet = workbook.Worksheets.Add("Promotions");
+        promotionsSheet.Cell(1, 1).InsertTable(
+            promotions.Select(pr => new
+            {
+                pr.Id,
+                pr.ClientEmail,
+                pr.PhoneNumber,
+                pr.Brand,
+                pr.Responded,
+                Date = pr.Date?.ToString("yyyy-MM-dd") ?? string.Empty
+            }));
+
+        // --- Transactions sheet ---
+        var transactionsSheet = workbook.Worksheets.Add("Transactions");
+        transactionsSheet.Cell(1, 1).InsertTable(
+            transactions.Select(t => new
+            {
+                t.Id,
+                t.PhoneNumber,
+                t.StoreName,
+                Date = t.Date.ToString("yyyy-MM-dd"),
+                Items = string.Join("; ", t.Items?.Select(i => $"{i.Name} x{i.Quantity} @ {i.PricePerItem:C}") ?? []),
+                TotalAmount = t.Items?.Sum(i => i.Price) ?? 0
+            }));
+
+        // --- Transfers sheet ---
+        var transfersSheet = workbook.Worksheets.Add("Transfers");
+        transfersSheet.Cell(1, 1).InsertTable(
+            transfers.Where(t => t.IsTransferValid).Select(t => new
+            {
+                t.SenderId,
+                t.RecipientId,
+                t.Amount,
+                Date = t.Date?.ToString("yyyy-MM-dd") ?? string.Empty
+            }));
+
+        workbook.SaveAs(filePath);
     }
 
     private static bool IsValidJson(string json)

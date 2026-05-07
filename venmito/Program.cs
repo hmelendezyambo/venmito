@@ -5,7 +5,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-builder.Services.TransformRawDataAndAddToCentralizedDataSource();
+try
+{
+    await builder.Services.TransformRawDataAndAddToCentralizedDataSource();
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Error during data transformation: {ex.Message}");
+}
 
 var app = builder.Build();
 
