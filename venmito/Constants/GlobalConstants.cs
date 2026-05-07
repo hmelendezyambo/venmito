@@ -19,3 +19,8 @@ public static class AuthConstants
     public const string ALLOWED_EMAIL = "hmelendezyambo@hotmail.com";
     public const string ALLOWED_DOMAIN = "xtillion";
 }
+
+public static class SessionConstants
+{
+    public const string UserEmailKey = "UserEmail";
+}

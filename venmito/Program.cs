@@ -2,6 +2,7 @@ using System.Text;
 using Ganss.Xss;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using venmito.Attributes;
 using venmito.Constants;
 using venmito.Extensions;
 using venmito.Helpers;
@@ -11,7 +12,10 @@ using venmito.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<SessionAuthorizeAttribute>();
+});
 
 builder.Configuration.AddUserSecrets<Program>(false, true);
 
@@ -22,6 +26,14 @@ builder.Services.AddSingleton<IJsonService, JsonService>();
 builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();
 
 builder.Services.AddSingleton<IHtmlSanitizerHelper, HtmlSanitizerHelper>();
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -52,6 +64,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -62,7 +75,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Login}/{id?}")
     .WithStaticAssets();
 
 
