@@ -116,9 +116,24 @@ Authorization: Bearer <token>
 
 ### Running in Visual Studio (Windows only)
 
-1. Open `venmito.sln` in Visual Studio.
+> **Visual Studio 2026 or later is required.** The project targets **.NET 10**, which is not supported by earlier versions of Visual Studio.
+
+1. Open `venmito.sln` in **Visual Studio 2026**.
 2. Set `venmito` as the startup project.
 3. Press **F5** to build and run with the debugger, or **Ctrl+F5** to run without.
+
+### Running in VS Code (or any terminal)
+
+If you do not have Visual Studio 2026, you can use **VS Code** or any terminal:
+
+1. Navigate to the web project directory:
+   ```bash
+   cd venmito/venmito
+   ```
+2. Run with the HTTPS launch profile:
+   ```bash
+   dotnet watch run --launch-profile https
+   ```
 
 ---
 
