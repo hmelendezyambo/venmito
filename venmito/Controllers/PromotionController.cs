@@ -20,7 +20,7 @@ public class PromotionController(IJsonService _jsonService, IHtmlSanitizerHelper
         }
     }
 
-    public async Task<IActionResult> GetPromotions(string term, int page = 1, int rowsPerPage = 10, string sortColumn = "name", string sortOrder = "asc", DateTime? dateFrom = null, DateTime? dateTo = null, bool? hasResponded = null)
+    public async Task<IActionResult> GetPromotions(string term, int page = 1, int rowsPerPage = 10, string sortColumn = "brand", string sortOrder = "asc", DateTime? dateFrom = null, DateTime? dateTo = null, bool? hasResponded = null)
     {
         try
         {

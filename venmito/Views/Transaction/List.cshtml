@@ -1,0 +1,91 @@
+﻿@using venmito.Models.Shared
+@model venmito.Models.Transaction.ListViewModel
+
+@{
+    ViewData["Title"] = "Transactions";
+}
+
+<div class="container d-flex flex-column align-items-start mt-2 bg-light">
+    <div class="col-12 p-2">
+        <h2>Transactions List</h2>
+    </div>
+
+    <div class="col-12 p-2">
+        @await Html.PartialAsync("_FilterSet", new FilterModel
+        {
+            FilterSetId = "transactions-filter-set",
+            ApplyButtonLabel = "Apply Filters",
+            ClearButtonLabel = "Clear Filters",
+            Fields = new List<FilterField> {
+                new() {
+                    Id = "transactions-search-filter",
+                    Label = "Search by Client Name, Email or Store Name",
+                    ParamName = "term",
+                    Type = FilterFieldType.Text,
+                    Placeholder = "Search Text"
+                },
+                new() {
+                    Id = "transactions-date-filter",
+                    Label = "Date",
+                    ParamName = "date",
+                    Type = FilterFieldType.DateRange
+                },
+                new() {
+                    Id = "transactions-items-quantity-filter",
+                    Label = "# Items",
+                    ParamName = "itemsQuantity",
+                    Type = FilterFieldType.NumberRange
+                }
+            }
+        })
+
+        @await Html.PartialAsync("_DataTable", new DataTableModel
+        {
+            TableId = "transactions-table",
+            TableClass = "transactions",
+            Columns = new List<DataTableColumn> {
+                new() { Key = "storaName", Label = "Store Name" },
+                new() { Key = "clientEmail", Label = "Client Email" },
+                new() { Key = "clientPhoneNumber", Label = "Client Phone Number" },
+                new() { Key = "date", Label = "Date" },
+                new() { Key = "itemsQuantity", Label = "# Items" },
+            },
+            NoResultsMessage = "No transactions found"
+        })
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let transactionsTable;
+        let transactionsFilterSet;
+
+        $(function() {
+            initializeTransactionsTable();
+        });
+
+        function initializeTransactionsTable() {
+                transactionsTable = new DataTable({
+                    tableId: 'transactions-table',
+                    tableClass: 'transactions',
+                    fetchUrl: '@Url.Action("GetTransactions", "Transaction")',
+                    rowsPerPage: 10,
+                    defaultSort: 'init',
+                    previousLabel: 'Previous',
+                    nextLabel: 'Next',
+                    defaultErrorMessage: 'An error occurred',
+                    renderRow: function(item) {
+                        return `<tr>
+                                    <td>${item.storeName}</td>
+                                    <td>${item.clientEmail}</td>
+                                    <td>${item.clientPhoneNumber}</td>
+                                    <td>${item.date}</td>
+                                    <td>${item.itemsQuantity}</td>
+                                </tr>`;
+                    }
+            });
+
+            transactionsFilterSet = new FilterSet('transactions-filter-set', transactionsTable);
+        }
+    </script>
+}
