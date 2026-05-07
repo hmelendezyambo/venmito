@@ -1,4 +1,6 @@
-﻿namespace venmito.Helpers;
+﻿using venmito.Constants;
+
+namespace venmito.Helpers;
 
 public static class GlobalHelper
 {
@@ -34,4 +36,6 @@ public static class GlobalHelper
             return phoneNumber;
         }
     }
+
+    public static string GetExcelFullPath() => Path.Combine(AppContext.BaseDirectory, "..", "..", "..", GlobalConstants.EXCEL_FILE_PATH);
 }

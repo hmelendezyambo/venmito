@@ -1,0 +1,35 @@
+﻿@using venmito.Models.Shared
+@model DataTableModel
+
+<div id="@Model.TableId" class="table-responsive">
+    <table id="@Model.TableId-table" class="table table-striped">
+        <thead>
+            <tr>
+                @foreach (var column in Model.Columns)
+                {
+                    <th class="no-wrap" scope="col">
+                        @if (column.Sortable)
+                        {
+                            <a href="#" class="sort @Model.TableClass" data-sort="@column.Key">@column.Label</a>
+                        }
+                        else
+                        {
+                            @column.Label
+                        }
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody id="@Model.TableId-body">
+        </tbody>
+    </table>
+
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination modern-pagination @Model.TableClass flex-wrap justify-content-center gap-2"></ul>
+    </nav>
+</div>
+
+<div id="@Model.TableId-no-results" class="d-none empty-state text-center py-5">
+    <i class="bi bi-x-circle-fill display-1 text-muted mb-3"></i>
+    <p class="lead">@Model.NoResultsMessage</p>
+</div>

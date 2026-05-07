@@ -1,18 +1,21 @@
+using Ganss.Xss;
 using venmito.Extensions;
+using venmito.Helpers;
+using venmito.Interfaces;
+using venmito.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-try
-{
-    await builder.Services.TransformRawDataAndAddToCentralizedDataSource();
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"Error during data transformation: {ex.Message}");
-}
+await builder.Services.TransformRawDataAndAddToCentralizedDataSource();
+
+builder.Services.AddSingleton<IExcelService, ExcelService>();
+
+builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();
+
+builder.Services.AddSingleton<IHtmlSanitizerHelper, HtmlSanitizerHelper>();
 
 var app = builder.Build();
 

@@ -1,0 +1,140 @@
+﻿@using venmito.Models.Shared
+@model FilterModel
+
+<div id="@Model.FilterSetId" class="filter-set mb-3 p-3 bg-white border rounded">
+    <div class="row g-3">
+        @foreach (var field in Model.Fields)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="@field.Id" class="form-label">@field.Label</label>
+
+                @switch (field.Type)
+                {
+                    case FilterFieldType.Text:
+                        <input type="text" 
+                               class="form-control filter-field" 
+                               id="@field.Id" 
+                               data-param="@field.ParamName" 
+                               data-type="text" 
+                               placeholder="@field.Placeholder" 
+                               value="@field.DefaultValue" />
+                        break;
+
+                    case FilterFieldType.Number:
+                        <input type="number" 
+                               class="form-control filter-field" 
+                               id="@field.Id" 
+                               data-param="@field.ParamName" 
+                               data-type="number" 
+                               placeholder="@field.Placeholder" 
+                               value="@field.DefaultValue"
+                               step="any" />
+                        break;
+
+                    case FilterFieldType.Date:
+                        <input type="date" 
+                               class="form-control filter-field" 
+                               id="@field.Id" 
+                               data-param="@field.ParamName" 
+                               data-type="date" 
+                               value="@field.DefaultValue" />
+                        break;
+
+                    case FilterFieldType.DateRange:
+                        <div class="input-group">
+                            <input type="date" 
+                                   class="form-control filter-field" 
+                                   id="@(field.Id)-from" 
+                                   data-param="@(field.ParamName)From" 
+                                   data-type="date" 
+                                   placeholder="From" />
+                            <span class="input-group-text">To</span>
+                            <input type="date" 
+                                   class="form-control filter-field" 
+                                   id="@(field.Id)-to" 
+                                   data-param="@(field.ParamName)To" 
+                                   data-type="date" 
+                                   placeholder="To" />
+                        </div>
+                        break;
+
+                    case FilterFieldType.NumberRange:
+                        <div class="input-group">
+                            <input type="number" 
+                                   class="form-control filter-field" 
+                                   id="@(field.Id)-from" 
+                                   data-param="@(field.ParamName)From" 
+                                   data-type="number" 
+                                   placeholder="" 
+                                   step="any" />
+                            <span class="input-group-text">Min</span>
+                            <input type="number" 
+                                   class="form-control filter-field" 
+                                   id="@(field.Id)-to" 
+                                   data-param="@(field.ParamName)To" 
+                                   data-type="number" 
+                                   placeholder="Max" 
+                                   step="any" />
+                        </div>
+                        break;
+
+                    case FilterFieldType.Boolean:
+                        <div class="form-check form-switch">
+                            <input type="checkbox" 
+                                   class="form-check-input filter-field checkbox-custom" 
+                                   id="@field.Id" 
+                                   data-param="@field.ParamName" 
+                                   data-type="boolean" 
+                                   @(Convert.ToBoolean(field.DefaultValue) ? "checked" : "") />
+                            <label class="form-check-label" for="@field.Id">@field.Placeholder</label>
+                        </div>
+                        break;
+
+                    case FilterFieldType.Select:
+                        <select class="form-select filter-field" 
+                                id="@field.Id" 
+                                data-param="@field.ParamName" 
+                                data-type="select">
+                            <option value="">@(field.Placeholder ?? "Select an option")</option>
+                            @if (field.Options != null)
+                            {
+                                @foreach (var option in field.Options)
+                                {
+                                    var isSelected = option.Key == field.DefaultValue?.ToString();
+                                    <option value="@option.Key" selected="@(isSelected ? "selected" : null)">@option.Value</option>
+                                }
+                            }
+                        </select>
+                        break;
+
+                    case FilterFieldType.MultiSelect:
+                        <select class="form-control filter-field multiselect-filter"
+                                id="@field.Id"
+                                data-param="@field.ParamName"
+                                data-type="multiselect"
+                                multiple>
+                            @if (field.Options != null)
+                            {
+                                @foreach (var option in field.Options)
+                                {
+                                    <option value="@option.Key">@option.Value</option>
+                                }
+                            }
+                        </select>
+                        break;
+                }
+            </div>
+        }
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12 d-flex gap-2 justify-content-end">
+            <button type="button" class="btn btn-secondary filter-clear-btn">
+                <i class="bi bi-x-circle"></i> @Model.ClearButtonLabel
+            </button>
+            <button type="button" class="btn btn-primary filter-apply-btn">
+                <i class="bi bi-funnel-fill"></i> @Model.ApplyButtonLabel
+            </button>
+        </div>
+    </div>
+</div>

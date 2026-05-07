@@ -38,6 +38,8 @@ public class Person
     [JsonConverter(typeof(StringToDateTimeConverter))]
     public DateTime DateOfBirth { get; set; }
 
+    public string FullName => $"{FirstName} {LastName}";
+
     public List<Promotion> Promotions { get; set; }
     public List<Transaction> Transactions { get; set; }
     public List<Transfer> ReceivedTransfers { get; set; }

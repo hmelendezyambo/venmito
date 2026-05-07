@@ -1,0 +1,81 @@
+﻿@using venmito.Models.Shared
+@model venmito.Models.People.ListViewModel
+
+@{
+    ViewData["Title"] = "People";
+}
+
+<div class="container d-flex flex-column align-items-start mt-2 bg-light">
+    <div class="col-12 p-2">
+        <h2>People List</h2>
+    </div>
+
+    <div class="col-12 p-2">
+        @await Html.PartialAsync("_FilterSet", new FilterModel
+        {
+            FilterSetId = "people-filter-set",
+            ApplyButtonLabel = "Apply Filters",
+            ClearButtonLabel = "Clear Filters",
+            Fields = new List<FilterField> {
+                new() {
+                    Id = "people-search-filter",
+                    Label = "Search by Name, Email or PhoneNumber",
+                    ParamName = "term",
+                    Type = FilterFieldType.Text,
+                    Placeholder = "Search Text"
+                }
+            }
+        })
+
+        @await Html.PartialAsync("_DataTable", new DataTableModel
+        {
+            TableId = "people-table",
+            TableClass = "people",
+            Columns = new List<DataTableColumn> {
+                new() { Key = "name", Label = "Name" },
+                new() { Key = "email", Label = "Email" },
+                new() { Key = "phoneNumber", Label = "Phone Number" },
+                new() { Key = "dateOfBirth", Label = "Date of Birth" },
+                new() { Key = "city", Label = "City" },
+                new() { Key = "country", Label = "Country" }
+            },
+            NoResultsMessage = "No people found"
+        })
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let peopleTable;
+        let peopleFilterSet;
+
+        $(function() {
+            initializePeopleTable();
+        });
+
+        function initializePeopleTable() {
+                peopleTable = new DataTable({
+                    tableId: 'people-table',
+                    tableClass: 'people',
+                    fetchUrl: '@Url.Action("GetPeople", "People")',
+                    rowsPerPage: 10,
+                    defaultSort: 'init',
+                    previousLabel: 'Previous',
+                    nextLabel: 'Next',
+                    defaultErrorMessage: 'An error occurred',
+                    renderRow: function(item) {
+                        return `<tr>
+                                    <td>${item.name}</td>
+                                    <td>${item.email}</td>
+                                    <td>${item.phoneNumber}</td>
+                                    <td>${item.dateOfBirth}</td>
+                                    <td>${item.city}</td>
+                                    <td>${item.country}</td>
+                                </tr>`;
+                    }
+            });
+
+            peopleFilterSet = new FilterSet('people-filter-set', peopleTable);
+        }
+    </script>
+}

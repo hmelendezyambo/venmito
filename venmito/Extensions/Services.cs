@@ -8,7 +8,7 @@ public static class Services
 {
     public async static Task TransformRawDataAndAddToCentralizedDataSource(this IServiceCollection services)
     {
-        var dataTransformedSourcePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Transformed", "VenmitoDatabase.xlsx");
+        var dataTransformedSourcePath = GlobalHelper.GetExcelFullPath();
 
         if (File.Exists(dataTransformedSourcePath))
             return; // skip transformation if transformed file already exists
