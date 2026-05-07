@@ -1,6 +1,7 @@
 ﻿using venmito.Classes;
 using venmito.Converters;
 using venmito.Helpers;
+using Person = venmito.Classes.Person;
 
 namespace venmito.Extensions;
 
@@ -8,7 +9,7 @@ public static class Services
 {
     public async static Task TransformRawDataAndAddToCentralizedDataSource(this IServiceCollection services)
     {
-        var dataTransformedSourcePath = GlobalHelper.GetExcelFullPath();
+        var dataTransformedSourcePath = GlobalHelper.GetJsonFullPath();
 
         if (File.Exists(dataTransformedSourcePath))
             return; // skip transformation if transformed file already exists
@@ -59,6 +60,6 @@ public static class Services
         people.ForEach(p => p.SentTransfers = transfers?.Where(t => t.SenderId == p.Id).ToList() ?? []);
 
         // write all transformed data to a centralized xlsx file
-        FileTransformHelper.WriteToXlsx(dataTransformedSourcePath, people, promotions ?? [], transactions ?? [], transfers ?? []);
+        FileTransformHelper.WriteToJson(dataTransformedSourcePath, people, promotions ?? [], transactions ?? [], transfers ?? []);
     }
 }

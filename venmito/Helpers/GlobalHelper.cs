@@ -37,5 +37,5 @@ public static class GlobalHelper
         }
     }
 
-    public static string GetExcelFullPath() => Path.Combine(AppContext.BaseDirectory, "..", "..", "..", GlobalConstants.EXCEL_FILE_PATH);
+    public static string GetJsonFullPath() => Path.Combine(AppContext.BaseDirectory, "..", "..", "..", GlobalConstants.JSON_FILE_PATH);
 }

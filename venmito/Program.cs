@@ -9,9 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+builder.Configuration.AddUserSecrets<Program>(false, true);
+
 await builder.Services.TransformRawDataAndAddToCentralizedDataSource();
 
-builder.Services.AddSingleton<IExcelService, ExcelService>();
+builder.Services.AddSingleton<IJsonService, JsonService>();
 
 builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();
 

@@ -6,7 +6,7 @@ using venmito.Models.People;
 
 namespace venmito.Controllers;
 
-public class PeopleController(IExcelService _excelService, IHtmlSanitizerHelper _htmlSanitizerHelper) : Controller
+public class PeopleController(IJsonService _jsonService, IHtmlSanitizerHelper _htmlSanitizerHelper) : Controller
 {
     public IActionResult List()
     {
@@ -30,7 +30,7 @@ public class PeopleController(IExcelService _excelService, IHtmlSanitizerHelper 
             sortColumn = _htmlSanitizerHelper.Sanitize(sortColumn);
             sortOrder = _htmlSanitizerHelper.Sanitize(sortOrder);
 
-            var peopleQuery = _excelService.GetPeople();
+            var peopleQuery = _jsonService.GetPeople();
 
             // Text search filter
             if (!string.IsNullOrWhiteSpace(term))

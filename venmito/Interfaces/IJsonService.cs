@@ -2,7 +2,7 @@
 
 namespace venmito.Interfaces;
 
-public interface IExcelService
+public interface IJsonService
 {
     List<Person> GetPeople();
 }
