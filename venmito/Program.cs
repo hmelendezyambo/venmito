@@ -34,6 +34,8 @@ app.UseRouting();
 
 app.UseAuthorization();
 
+app.MapVenmitoApi();
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(
