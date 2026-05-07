@@ -23,9 +23,7 @@ namespace venmito.Controllers
         {
             var email = request.Email;
 
-            ArgumentException.ThrowIfNullOrWhiteSpace(email, nameof(email));
-
-            if (!Regex.IsMatch(email, GlobalConstants.EMAIL_REGEX_PATTERN))
+            if (!Regex.IsMatch(email ?? string.Empty, GlobalConstants.EMAIL_REGEX_PATTERN))
             {
                 ModelState.AddModelError(string.Empty, "Invalid email address. Please enter a valid email address");
                 return View(request);
