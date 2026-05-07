@@ -1,0 +1,579 @@
+@{
+    ViewData["Title"] = "Insights";
+    var activeEntity = ViewData["Entity"]?.ToString() ?? "stores";
+}
+
+<div class="container-fluid mt-2">
+    <div class="d-flex align-items-center mb-3 gap-2">
+        <i class="bi bi-bar-chart-fill text-primary fs-3"></i>
+        <h2 class="mb-0">Insights</h2>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="insightsTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeEntity == "stores" ? "active" : "")" id="stores-tab"
+                    data-bs-toggle="tab" data-bs-target="#stores-panel" type="button" role="tab">
+                <i class="bi bi-shop me-1"></i>Stores
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeEntity == "people" ? "active" : "")" id="people-tab"
+                    data-bs-toggle="tab" data-bs-target="#people-panel" type="button" role="tab">
+                <i class="bi bi-people-fill me-1"></i>People
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeEntity == "promotions" ? "active" : "")" id="promotions-tab"
+                    data-bs-toggle="tab" data-bs-target="#promotions-panel" type="button" role="tab">
+                <i class="bi bi-megaphone-fill me-1"></i>Promotions
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeEntity == "transfers" ? "active" : "")" id="transfers-tab"
+                    data-bs-toggle="tab" data-bs-target="#transfers-panel" type="button" role="tab">
+                <i class="bi bi-arrow-left-right me-1"></i>Transfers
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="insightsTabContent">
+
+        <!-- STORES -->
+        <div class="tab-pane fade @(activeEntity == "stores" ? "show active" : "")" id="stores-panel" role="tabpanel">
+            <div id="stores-loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            <div id="stores-content" class="d-none">
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Top Store by Revenue</div>
+                                <div id="stat-top-store" class="fw-bold fs-5 text-success"></div>
+                                <div id="stat-top-store-rev" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Best Selling Item</div>
+                                <div id="stat-best-item" class="fw-bold fs-5 text-primary"></div>
+                                <div id="stat-best-item-qty" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Most Active Store</div>
+                                <div id="stat-most-active" class="fw-bold fs-5 text-warning"></div>
+                                <div id="stat-most-active-txn" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white py-2"><i class="bi bi-trophy-fill me-1"></i>Top Stores by Revenue</div>
+                            <div class="card-body"><canvas id="chart-store-revenue" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white py-2"><i class="bi bi-bag-fill me-1"></i>Best Selling Items (by Quantity)</div>
+                            <div class="card-body"><canvas id="chart-best-items" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-secondary text-white py-2"><i class="bi bi-graph-up me-1"></i>Monthly Revenue Trend</div>
+                            <div class="card-body"><canvas id="chart-monthly-revenue" height="120"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PEOPLE -->
+        <div class="tab-pane fade @(activeEntity == "people" ? "show active" : "")" id="people-panel" role="tabpanel">
+            <div id="people-loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            <div id="people-content" class="d-none">
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Top Spender</div>
+                                <div id="stat-top-spender" class="fw-bold fs-5 text-success"></div>
+                                <div id="stat-top-spender-amount" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Most Popular City</div>
+                                <div id="stat-top-city" class="fw-bold fs-5 text-primary"></div>
+                                <div id="stat-top-city-count" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Most Used Device</div>
+                                <div id="stat-top-device" class="fw-bold fs-5 text-warning"></div>
+                                <div id="stat-top-device-count" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white py-2"><i class="bi bi-cash-coin me-1"></i>Top 10 Spenders</div>
+                            <div class="card-body"><canvas id="chart-top-spenders" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-warning text-dark py-2"><i class="bi bi-phone-fill me-1"></i>Device Distribution</div>
+                            <div class="card-body d-flex align-items-center justify-content-center"><canvas id="chart-devices" height="220"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white py-2"><i class="bi bi-geo-alt-fill me-1"></i>Top Cities</div>
+                            <div class="card-body"><canvas id="chart-cities" height="220"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROMOTIONS -->
+        <div class="tab-pane fade @(activeEntity == "promotions" ? "show active" : "")" id="promotions-panel" role="tabpanel">
+            <div id="promotions-loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            <div id="promotions-content" class="d-none">
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Overall Response Rate</div>
+                                <div id="stat-response-rate" class="fw-bold fs-5 text-success"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Best Responding Brand</div>
+                                <div id="stat-best-brand" class="fw-bold fs-5 text-primary"></div>
+                                <div id="stat-best-brand-rate" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Most Promoted Brand</div>
+                                <div id="stat-most-promoted" class="fw-bold fs-5 text-warning"></div>
+                                <div id="stat-most-promoted-count" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white py-2"><i class="bi bi-megaphone-fill me-1"></i>Promotions per Brand</div>
+                            <div class="card-body"><canvas id="chart-brand-promos" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white py-2"><i class="bi bi-check2-circle me-1"></i>Response Rate by Brand (%)</div>
+                            <div class="card-body"><canvas id="chart-brand-response" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-secondary text-white py-2"><i class="bi bi-graph-up me-1"></i>Monthly Promotion Volume</div>
+                            <div class="card-body"><canvas id="chart-monthly-promos" height="120"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANSFERS -->
+        <div class="tab-pane fade @(activeEntity == "transfers" ? "show active" : "")" id="transfers-panel" role="tabpanel">
+            <div id="transfers-loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            <div id="transfers-content" class="d-none">
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Top Sender</div>
+                                <div id="stat-top-sender" class="fw-bold fs-5 text-danger"></div>
+                                <div id="stat-top-sender-amount" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Top Recipient</div>
+                                <div id="stat-top-recipient" class="fw-bold fs-5 text-success"></div>
+                                <div id="stat-top-recipient-amount" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-muted small mb-1">Peak Transfer Month</div>
+                                <div id="stat-peak-month" class="fw-bold fs-5 text-primary"></div>
+                                <div id="stat-peak-month-amount" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-danger text-white py-2"><i class="bi bi-send-fill me-1"></i>Top 10 Senders</div>
+                            <div class="card-body"><canvas id="chart-top-senders" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white py-2"><i class="bi bi-inbox-fill me-1"></i>Top 10 Recipients</div>
+                            <div class="card-body"><canvas id="chart-top-recipients" height="260"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-secondary text-white py-2"><i class="bi bi-graph-up me-1"></i>Monthly Transfer Volume</div>
+                            <div class="card-body"><canvas id="chart-monthly-transfers" height="120"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    const PALETTE = [
+        '#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f',
+        '#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac'
+    ];
+
+    const activeEntity = '@activeEntity';
+    const loaded = {};
+    const chartInstances = {};
+
+    function destroyChart(id) {
+        if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+    }
+
+    function makeChart(id, config) {
+        destroyChart(id);
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        chartInstances[id] = new Chart(ctx, config);
+    }
+
+    function fmt(val) { return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    // ── STORES ──────────────────────────────────────────────────────────────
+    function loadStores() {
+        if (loaded.stores) return;
+        $.getJSON('@Url.Action("GetStoreInsights", "Insights")', function (d) {
+            loaded.stores = true;
+            $('#stores-loading').addClass('d-none');
+            $('#stores-content').removeClass('d-none');
+
+            if (d.storeRevenue.length) {
+                $('#stat-top-store').text(d.storeRevenue[0].store);
+                $('#stat-top-store-rev').text(fmt(d.storeRevenue[0].revenue) + ' revenue');
+                const mostActive = [...d.storeRevenue].sort((a, b) => b.transactionCount - a.transactionCount)[0];
+                $('#stat-most-active').text(mostActive.store);
+                $('#stat-most-active-txn').text(mostActive.transactionCount + ' transactions');
+            }
+            if (d.bestSellerItems.length) {
+                $('#stat-best-item').text(d.bestSellerItems[0].item);
+                $('#stat-best-item-qty').text(d.bestSellerItems[0].totalQuantity + ' units sold');
+            }
+
+            makeChart('chart-store-revenue', {
+                type: 'bar',
+                data: {
+                    labels: d.storeRevenue.map(x => x.store),
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: d.storeRevenue.map(x => x.revenue),
+                        backgroundColor: PALETTE
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+            });
+
+            makeChart('chart-best-items', {
+                type: 'bar',
+                data: {
+                    labels: d.bestSellerItems.map(x => x.item),
+                    datasets: [{
+                        label: 'Units Sold',
+                        data: d.bestSellerItems.map(x => x.totalQuantity),
+                        backgroundColor: PALETTE
+                    }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+            });
+
+            makeChart('chart-monthly-revenue', {
+                type: 'line',
+                data: {
+                    labels: d.monthlyRevenue.map(x => x.month),
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: d.monthlyRevenue.map(x => x.revenue),
+                        borderColor: '#4e79a7',
+                        backgroundColor: 'rgba(78,121,167,0.12)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 3
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+            });
+        });
+    }
+
+    // ── PEOPLE ───────────────────────────────────────────────────────────────
+    function loadPeople() {
+        if (loaded.people) return;
+        $.getJSON('@Url.Action("GetPeopleInsights", "Insights")', function (d) {
+            loaded.people = true;
+            $('#people-loading').addClass('d-none');
+            $('#people-content').removeClass('d-none');
+
+            if (d.topSpenders.length) {
+                $('#stat-top-spender').text(d.topSpenders[0].name);
+                $('#stat-top-spender-amount').text(fmt(d.topSpenders[0].totalSpent) + ' spent');
+            }
+            if (d.topCities.length) {
+                $('#stat-top-city').text(d.topCities[0].city);
+                $('#stat-top-city-count').text(d.topCities[0].count + ' people');
+            }
+            if (d.deviceDist.length) {
+                $('#stat-top-device').text(d.deviceDist[0].device);
+                $('#stat-top-device-count').text(d.deviceDist[0].count + ' users');
+            }
+
+            makeChart('chart-top-spenders', {
+                type: 'bar',
+                data: {
+                    labels: d.topSpenders.map(x => x.name),
+                    datasets: [{
+                        label: 'Total Spent ($)',
+                        data: d.topSpenders.map(x => x.totalSpent),
+                        backgroundColor: PALETTE
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+            });
+
+            makeChart('chart-devices', {
+                type: 'doughnut',
+                data: {
+                    labels: d.deviceDist.map(x => x.device),
+                    datasets: [{
+                        data: d.deviceDist.map(x => x.count),
+                        backgroundColor: PALETTE
+                    }]
+                },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+
+            makeChart('chart-cities', {
+                type: 'bar',
+                data: {
+                    labels: d.topCities.map(x => x.city),
+                    datasets: [{
+                        label: 'People',
+                        data: d.topCities.map(x => x.count),
+                        backgroundColor: PALETTE
+                    }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+            });
+        });
+    }
+
+    // ── PROMOTIONS ───────────────────────────────────────────────────────────
+    function loadPromotions() {
+        if (loaded.promotions) return;
+        $.getJSON('@Url.Action("GetPromotionInsights", "Insights")', function (d) {
+            loaded.promotions = true;
+            $('#promotions-loading').addClass('d-none');
+            $('#promotions-content').removeClass('d-none');
+
+            $('#stat-response-rate').text(d.overallResponseRate + '%');
+
+            if (d.brandStats.length) {
+                const bestBrand = [...d.brandStats].sort((a, b) => b.responseRate - a.responseRate)[0];
+                $('#stat-best-brand').text(bestBrand.brand);
+                $('#stat-best-brand-rate').text(bestBrand.responseRate + '% response rate');
+                $('#stat-most-promoted').text(d.brandStats[0].brand);
+                $('#stat-most-promoted-count').text(d.brandStats[0].total + ' promotions');
+            }
+
+            makeChart('chart-brand-promos', {
+                type: 'bar',
+                data: {
+                    labels: d.brandStats.map(x => x.brand),
+                    datasets: [
+                        { label: 'Responded', data: d.brandStats.map(x => x.responded), backgroundColor: '#59a14f' },
+                        { label: 'Not Responded', data: d.brandStats.map(x => x.notResponded), backgroundColor: '#e15759' }
+                    ]
+                },
+                options: { plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true } } }
+            });
+
+            makeChart('chart-brand-response', {
+                type: 'bar',
+                data: {
+                    labels: d.brandStats.map(x => x.brand),
+                    datasets: [{
+                        label: 'Response Rate (%)',
+                        data: d.brandStats.map(x => x.responseRate),
+                        backgroundColor: d.brandStats.map(x => x.responseRate >= 50 ? '#59a14f' : '#e15759')
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } }
+                }
+            });
+
+            makeChart('chart-monthly-promos', {
+                type: 'bar',
+                data: {
+                    labels: d.monthlyPromos.map(x => x.month),
+                    datasets: [
+                        { label: 'Total', data: d.monthlyPromos.map(x => x.total), backgroundColor: 'rgba(78,121,167,0.7)', borderColor: '#4e79a7', borderWidth: 1 },
+                        { label: 'Responded', type: 'line', data: d.monthlyPromos.map(x => x.responded), borderColor: '#59a14f', backgroundColor: 'rgba(89,161,79,0.1)', tension: 0.3, fill: false, yAxisID: 'y', pointRadius: 3 }
+                    ]
+                },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+        });
+    }
+
+    // ── TRANSFERS ────────────────────────────────────────────────────────────
+    function loadTransfers() {
+        if (loaded.transfers) return;
+        $.getJSON('@Url.Action("GetTransferInsights", "Insights")', function (d) {
+            loaded.transfers = true;
+            $('#transfers-loading').addClass('d-none');
+            $('#transfers-content').removeClass('d-none');
+
+            if (d.topSenders.length) {
+                $('#stat-top-sender').text(d.topSenders[0].name);
+                $('#stat-top-sender-amount').text(fmt(d.topSenders[0].totalSent) + ' sent');
+            }
+            if (d.topRecipients.length) {
+                $('#stat-top-recipient').text(d.topRecipients[0].name);
+                $('#stat-top-recipient-amount').text(fmt(d.topRecipients[0].totalReceived) + ' received');
+            }
+            if (d.monthlyVolume.length) {
+                const peak = [...d.monthlyVolume].sort((a, b) => b.totalAmount - a.totalAmount)[0];
+                $('#stat-peak-month').text(peak.month);
+                $('#stat-peak-month-amount').text(fmt(peak.totalAmount));
+            }
+
+            makeChart('chart-top-senders', {
+                type: 'bar',
+                data: {
+                    labels: d.topSenders.map(x => x.name),
+                    datasets: [{
+                        label: 'Total Sent ($)',
+                        data: d.topSenders.map(x => x.totalSent),
+                        backgroundColor: '#e15759'
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+            });
+
+            makeChart('chart-top-recipients', {
+                type: 'bar',
+                data: {
+                    labels: d.topRecipients.map(x => x.name),
+                    datasets: [{
+                        label: 'Total Received ($)',
+                        data: d.topRecipients.map(x => x.totalReceived),
+                        backgroundColor: '#59a14f'
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => '$' + v.toLocaleString() } } } }
+            });
+
+            makeChart('chart-monthly-transfers', {
+                type: 'line',
+                data: {
+                    labels: d.monthlyVolume.map(x => x.month),
+                    datasets: [{
+                        label: 'Volume ($)',
+                        data: d.monthlyVolume.map(x => x.totalAmount),
+                        borderColor: '#4e79a7',
+                        backgroundColor: 'rgba(78,121,167,0.12)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 3
+                    }, {
+                        label: '# Transfers',
+                        data: d.monthlyVolume.map(x => x.count),
+                        borderColor: '#f28e2b',
+                        backgroundColor: 'transparent',
+                        tension: 0.3,
+                        yAxisID: 'y1',
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        y: { ticks: { callback: v => '$' + v.toLocaleString() } },
+                        y1: { position: 'right', grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+        });
+    }
+
+    const loaders = {
+        'stores': loadStores,
+        'people': loadPeople,
+        'promotions': loadPromotions,
+        'transfers': loadTransfers
+    };
+
+    $(function () {
+        // Load the initially active tab
+        if (loaders[activeEntity]) loaders[activeEntity]();
+
+        // Load on tab switch
+        $('#insightsTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+            const target = $(e.target).data('bs-target').replace('#', '').replace('-panel', '');
+            if (loaders[target]) loaders[target]();
+        });
+
+        unblockUI();
+    });
+</script>
+}
