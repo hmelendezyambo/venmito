@@ -84,6 +84,45 @@ On startup, the application ingests raw data from multiple file formats (JSON, Y
 
 ---
 
+## Running Unit Tests (optional)
+
+The solution includes a `venmito.Tests` project with **90 unit tests** covering helpers, services, converters, and domain classes. Running the tests is entirely optional and is not required to use the application.
+
+### Command line (all platforms)
+
+From the repository root:
+
+```bash
+dotnet test venmito.Tests/venmito.Tests.csproj
+```
+
+To see per-test results in the terminal output, add the verbose flag:
+
+```bash
+dotnet test venmito.Tests/venmito.Tests.csproj --logger "console;verbosity=detailed"
+```
+
+### Visual Studio (Windows only)
+
+1. Open `venmito.sln`.
+2. Go to **Test → Run All Tests** (or press **Ctrl+R, A**).
+3. Results appear in the **Test Explorer** window.
+
+### What is tested
+
+| Area | Tests |
+|---|---|
+| `GlobalHelper` | Phone number cleaning and formatting |
+| `HtmlSanitizerHelper` | All `Sanitize()` overloads and `SanitizeModel` |
+| `FileTransformHelper` | JSON, YAML, CSV, and XML file ingestion; `WriteToJson` output |
+| `JsonHelper` / `JsonService` | File-not-found error handling |
+| Converters | `StringToInt`, `PhoneNumber`, `StringToDevicesList`, `StringToDateTime`, `Location`, `PersonYaml` |
+| Domain classes | `Person` computed properties; `Transfer.IsTransferValid` |
+
+> **Note:** Tests that exercise file I/O (`JsonHelper`, `JsonService`) verify the expected `FileNotFoundException` is raised when the transformed data file is absent. They do not require the application to be run first.
+
+---
+
 ## Running on macOS
 
 ### Option A – Homebrew (recommended)
