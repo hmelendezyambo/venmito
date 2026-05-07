@@ -4,7 +4,8 @@
 # @name authenticate
 POST {{HostAddress}}/api/venmito/authenticate
 Content-Type: application/json 
-Accept: application/json 
+Accept: application/json
+Cache-Control: no-cache
 {
   "email": "hmelendezyambo@hotmail.com"
 }
@@ -13,23 +14,28 @@ Accept: application/json
 GET {{HostAddress}}/api/venmito/all
 Accept: application/json
 Authorization: Bearer {{authenticate.response.body.$.token}}
+Cache-Control: no-cache
 
 ### People
 GET {{HostAddress}}/api/venmito/people
 Accept: application/json
 Authorization: Bearer {{authenticate.response.body.$.token}}
+Cache-Control: no-cache
 
 ### Promotions
 GET {{HostAddress}}/api/venmito/promotions
 Accept: application/json
 Authorization: Bearer {{authenticate.response.body.$.token}}
+Cache-Control: no-cache
 
 ### Transactions
 GET {{HostAddress}}/api/venmito/transactions
 Accept: application/json
 Authorization: Bearer {{authenticate.response.body.$.token}}
+Cache-Control: no-cache
 
 ### Transfers
 GET {{HostAddress}}/api/venmito/transfers
 Accept: application/json
 Authorization: Bearer {{authenticate.response.body.$.token}}
+Cache-Control: no-cache

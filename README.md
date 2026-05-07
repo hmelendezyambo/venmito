@@ -13,6 +13,44 @@ On startup, the application ingests raw data from multiple file formats (JSON, Y
 
 ---
 
+## Authentication
+
+Both the **web application** and the **REST API** require authentication before accessing any protected content.
+
+### Allowed Emails
+
+To sign in or obtain an API token, your email must meet **one** of the following conditions:
+
+- The email domain contains **`xtillion`** (e.g., `user@xtillion.com`, `name@mail.xtillion.com`)
+- The exact address `hmelendezyambo@hotmail.com` is used
+
+Any other email will be rejected with an unauthorized response.
+
+### Web Application
+
+Use the sign-in page and enter an email that satisfies the rule above.
+
+### REST API
+
+Send a `POST` request to obtain a JWT bearer token:
+
+```http
+POST /api/venmito/authenticate
+Content-Type: application/json
+
+{
+  "email": "user@xtillion.com"
+}
+```
+
+Then pass the returned token in the `Authorization` header on all subsequent requests:
+
+```
+Authorization: Bearer <token>
+```
+
+---
+
 ## Technologies Used
 
 | Technology | Purpose |

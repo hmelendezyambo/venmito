@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Spreadsheet;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -15,7 +13,21 @@ public static class EndpointExtensions
 {
     public static void MapVenmitoApi(this WebApplication app)
     {
-        app.MapPost("/api/venmito/authenticate", (AuthenticateRequest request, IConfiguration configuration) =>
+        var api = app.MapGroup("/api/venmito")
+            .AddEndpointFilter(async (context, next) =>
+            {
+                var result = await next(context);
+                var headers = context.HttpContext.Response.Headers;
+                headers.Append("X-Content-Type-Options", "nosniff");
+                headers.Append("X-Frame-Options", "DENY");
+                headers.Append("Referrer-Policy", "no-referrer");
+                headers.Append("Cache-Control", "no-store");
+                headers.Append("Permissions-Policy", "geolocation=(), microphone=()");
+                headers.Append("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+                return result;
+            });
+
+        api.MapPost("/authenticate", (AuthenticateRequest request, IConfiguration configuration) =>
         {
             try
             {
@@ -58,7 +70,7 @@ public static class EndpointExtensions
             }
         });
 
-        app.MapGet("/api/venmito/all", (IJsonService jsonService) =>
+        api.MapGet("/all", (IJsonService jsonService) =>
         {
             var data = new
             {
@@ -71,25 +83,24 @@ public static class EndpointExtensions
             return Results.Ok(data);
         }).RequireAuthorization();
 
-        app.MapGet("/api/venmito/people", (IJsonService jsonService) =>
+        api.MapGet("/people", (IJsonService jsonService) =>
         {
             return Results.Ok(jsonService.GetPeople());
         }).RequireAuthorization();
 
-        app.MapGet("/api/venmito/promotions", (IJsonService jsonService) =>
+        api.MapGet("/promotions", (IJsonService jsonService) =>
         {
             return Results.Ok(jsonService.GetPromotions());
         }).RequireAuthorization();
 
-        app.MapGet("/api/venmito/transactions", (IJsonService jsonService) =>
+        api.MapGet("/transactions", (IJsonService jsonService) =>
         {
             return Results.Ok(jsonService.GetTransactions());
         }).RequireAuthorization();
 
-        app.MapGet("/api/venmito/transfers", (IJsonService jsonService) =>
+        api.MapGet("/transfers", (IJsonService jsonService) =>
         {
             return Results.Ok(jsonService.GetTransfers());
         }).RequireAuthorization();
     }
 }
-
