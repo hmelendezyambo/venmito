@@ -123,4 +123,37 @@ public class TransactionController(IJsonService _jsonService, IHtmlSanitizerHelp
             return Json(new { items = new List<Transaction>(), totalRecords = 0, totalPages = 0 });
         }
     }
+
+    public IActionResult GetTransactionItems(int id)
+    {
+        try
+        {
+            id = _htmlSanitizerHelper.Sanitize(id);
+
+            var transaction = _jsonService.GetTransactions().FirstOrDefault(x => x.Id == id);
+
+            if (transaction is null)
+                return Json(new { items = new List<object>(), storeName = "", date = "", grandTotal = 0 });
+
+            var items = transaction.Items.Select(x => new
+            {
+                x.Name,
+                x.Quantity,
+                PricePerItem = x.PricePerItem,
+                Total = x.Price
+            }).ToList();
+
+            return Json(new
+            {
+                items,
+                storeName = transaction.StoreName,
+                date = transaction.Date.ToString("MM/dd/yyyy"),
+                grandTotal = transaction.Items.Sum(x => x.Price)
+            });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { items = new List<object>(), storeName = "", date = "", grandTotal = 0 });
+        }
+    }
 }
