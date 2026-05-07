@@ -540,6 +540,35 @@ Or re-run the macOS Certificate Trust utility: open **Keychain Access → Certif
 
 ---
 
+## API Testing
+
+> **The project must be running before making any API requests.** Start it with `dotnet run` or press **F5** / **Ctrl+F5** in Visual Studio before testing any endpoint.
+
+You can test the API using either of the following options:
+
+### Option 1 – Postman
+
+Import the base URL (`https://localhost:44383`) and manually build requests for each endpoint listed in the [API Reference](#api-reference) section below. Make sure to:
+
+1. Call `POST /api/venmito/authenticate` first with your email in the request body to receive a Bearer token.
+2. Include the token as an `Authorization: Bearer <token>` header on all subsequent requests.
+
+### Option 2 (RECOMMENDED) – `.http` file (Visual Studio / VS Code)
+
+A ready-to-use HTTP request file is included in the repository at:
+
+```
+venmito.Tests/Api/Venmito.Api.http
+```
+
+This file contains pre-configured requests for all endpoints (authenticate, all, people, promotions, transactions, transfers) and automatically extracts the Bearer token from the authentication response for reuse.
+
+**In Visual Studio:** Open the file and click the ▶ **Send Request** button next to each entry. Run the `Authenticate` request first so the token is captured, then run any other request.
+
+**In VS Code:** Install the [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) extension, open the file, and click **Send Request** above each block.
+
+---
+
 ## API Reference
 
 All endpoints are read-only (`GET`) and return JSON. The base URL is `https://localhost:{port}`.

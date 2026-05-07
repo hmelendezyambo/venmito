@@ -1,4 +1,8 @@
+using System.Text;
 using Ganss.Xss;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using venmito.Constants;
 using venmito.Extensions;
 using venmito.Helpers;
 using venmito.Interfaces;
@@ -19,6 +23,23 @@ builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();
 
 builder.Services.AddSingleton<IHtmlSanitizerHelper, HtmlSanitizerHelper>();
 
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = AuthConstants.JWT_ISSUER,
+            ValidAudience = AuthConstants.JWT_AUDIENCE,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration[AuthConstants.JWT_SECRET_CONFIG_KEY]))
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -32,6 +53,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapVenmitoApi();

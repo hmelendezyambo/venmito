@@ -1,0 +1,35 @@
+@HostAddress = https://localhost:44383
+
+### Authenticate
+# @name authenticate
+POST {{HostAddress}}/api/venmito/authenticate
+Content-Type: application/json 
+Accept: application/json 
+{
+  "email": "hmelendezyambo@hotmail.com"
+}
+
+### Get All
+GET {{HostAddress}}/api/venmito/all
+Accept: application/json
+Authorization: Bearer {{authenticate.response.body.$.token}}
+
+### People
+GET {{HostAddress}}/api/venmito/people
+Accept: application/json
+Authorization: Bearer {{authenticate.response.body.$.token}}
+
+### Promotions
+GET {{HostAddress}}/api/venmito/promotions
+Accept: application/json
+Authorization: Bearer {{authenticate.response.body.$.token}}
+
+### Transactions
+GET {{HostAddress}}/api/venmito/transactions
+Accept: application/json
+Authorization: Bearer {{authenticate.response.body.$.token}}
+
+### Transfers
+GET {{HostAddress}}/api/venmito/transfers
+Accept: application/json
+Authorization: Bearer {{authenticate.response.body.$.token}}
