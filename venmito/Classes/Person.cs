@@ -37,4 +37,9 @@ public class Person
     [JsonPropertyName("dob")]
     [JsonConverter(typeof(StringToDateTimeConverter))]
     public DateTime DateOfBirth { get; set; }
+
+    public List<Promotion> Promotions { get; set; }
+    public List<Transaction> Transactions { get; set; }
+    public List<Transfer> ReceivedTransfers { get; set; }
+    public List<Transfer> SentTransfers { get; set; }
 }

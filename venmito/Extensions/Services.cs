@@ -13,14 +13,19 @@ public static class Services
         if (File.Exists(dataTransformedFilePath))
             File.Delete(dataTransformedFilePath);
 
+        // load people from json
         var peopleJson = await FileTransformHelper.TransformJsonFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.json"));
 
+        // load people from yaml
         var peopleYaml = await FileTransformHelper.TransformYamlFileIntoObject<Person>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "people.yml"));
 
+        // merge people from both sources, prioritizing json in case of duplicates based on Id
         var people = peopleJson?.UnionBy(peopleYaml ?? [], p => p.Id).ToList() ?? [];
 
+        // load promotions from csv
         var promotions = await FileTransformHelper.TransformCsvFileIntoObject<Promotion, PromotionCsvMap>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "promotions.csv"));
 
+        // load transactions from xml
         var transactions = await FileTransformHelper.TransformXmlFileIntoObject(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "transactions.xml"),
             rootElement: "transaction",
             mapper: t => new Transaction
@@ -39,5 +44,18 @@ public static class Services
                         Quantity = int.TryParse(i.Element("quantity")?.Value, out var qty) ? qty : 0
                     }).ToList() ?? []
             });
+
+        // load transfers from csv
+        var transfers = await FileTransformHelper.TransformCsvFileIntoObject<Transfer, TransferCsvMap>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Raw", "transfers.csv"));
+
+        // associate promotions and transactions with people based on email and phone number
+        people.ForEach(p => p.Promotions = promotions?.Where(pr => pr.ClientEmail.Equals(p.Email, StringComparison.OrdinalIgnoreCase) || pr.PhoneNumber.Equals(p.PhoneNumber, StringComparison.OrdinalIgnoreCase)).ToList() ?? []);
+
+        // associate transactions with people based on phone number
+        people.ForEach(p => p.Transactions = transactions?.Where(t => t.PhoneNumber.Equals(p.PhoneNumber, StringComparison.OrdinalIgnoreCase)).ToList() ?? []);
+
+        // associate transfers with people based on sender and recipient ids
+        people.ForEach(p => p.ReceivedTransfers = transfers?.Where(t => t.RecipientId == p.Id).ToList() ?? []);
+        people.ForEach(p => p.SentTransfers = transfers?.Where(t => t.SenderId == p.Id).ToList() ?? []);    
     }
 }
